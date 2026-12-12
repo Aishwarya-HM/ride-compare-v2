@@ -1,0 +1,46 @@
+{
+  "lastUpdated": "2024-12-01",
+  "source": "Published rate cards (placeholder values)",
+  "bestValueWeights": { "price": 0.6, "time": 0.4 },
+  "services": {
+    "ola": {
+      "displayName": "Ola",
+      "deepLinks": {
+        "nativeScheme": "olacabs://book?pickup_lat={pickupLat}&pickup_lng={pickupLng}&drop_lat={dropLat}&drop_lng={dropLng}",
+        "webFallback": "https://book.olacabs.com/?pickup_lat={pickupLat}&pickup_lng={pickupLng}&drop_lat={dropLat}&drop_lng={dropLng}"
+      },
+      "rideTypes": {
+        "auto":     { "baseFare": 30, "perKmRate": 15,   "perMinuteRate": 1.5, "pickupWaitMinutes": 4, "lastUpdated": "2024-12-01" },
+        "cabMini":  { "baseFare": 50, "perKmRate": 18,   "perMinuteRate": 2.0, "pickupWaitMinutes": 5, "lastUpdated": "2024-12-01" },
+        "cabSedan": { "baseFare": 70, "perKmRate": 22,   "perMinuteRate": 2.5, "pickupWaitMinutes": 6, "lastUpdated": "2024-12-01" },
+        "bike":     { "baseFare": 20, "perKmRate": 10,   "perMinuteRate": 1.0, "pickupWaitMinutes": 3, "lastUpdated": "2024-12-01" }
+      }
+    },
+    "uber": {
+      "displayName": "Uber",
+      "deepLinks": {
+        "nativeScheme": "uber://?action=setPickup&pickup[latitude]={pickupLat}&pickup[longitude]={pickupLng}&dropoff[latitude]={dropLat}&dropoff[longitude]={dropLng}",
+        "webFallback": "https://m.uber.com/ul/?pickup[latitude]={pickupLat}&pickup[longitude]={pickupLng}&dropoff[latitude]={dropLat}&dropoff[longitude]={dropLng}"
+      },
+      "rideTypes": {
+        "auto":     { "baseFare": 25, "perKmRate": 14,   "perMinuteRate": 1.5, "pickupWaitMinutes": 5, "lastUpdated": "2024-12-01" },
+        "cabMini":  { "baseFare": 55, "perKmRate": 19,   "perMinuteRate": 2.0, "pickupWaitMinutes": 5, "lastUpdated": "2024-12-01" },
+        "cabSedan": { "baseFare": 75, "perKmRate": 23,   "perMinuteRate": 2.5, "pickupWaitMinutes": 7, "lastUpdated": "2024-12-01" },
+        "bike":     null
+      }
+    },
+    "nammaYatri": {
+      "displayName": "Namma Yatri",
+      "deepLinks": {
+        "nativeScheme": "yatri://booking?slat={pickupLat}&slng={pickupLng}&dlat={dropLat}&dlng={dropLng}",
+        "webFallback": "https://nammayatri.in/link/rider/SJ8D?source_lat={pickupLat}&source_lng={pickupLng}&dest_lat={dropLat}&dest_lng={dropLng}"
+      },
+      "rideTypes": {
+        "auto":     { "baseFare": 30, "perKmRate": 15,   "perMinuteRate": 1.0, "pickupWaitMinutes": 6, "lastUpdated": "2024-12-01" },
+        "cabMini":  null,
+        "cabSedan": null,
+        "bike":     null
+      }
+    }
+  }
+}
