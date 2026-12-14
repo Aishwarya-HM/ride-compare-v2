@@ -1,70 +1,64 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext.jsx';
-import { Moon, Sun, Menu, X, Zap } from 'lucide-react';
+import { Moon, Sun, Menu, X, Command } from 'lucide-react';
 
-const LINKS = [
-  { to:'/compare',  label:'Compare' },
-  { to:'/#how',     label:'How it works' },
-  { to:'/history',  label:'History' },
-  { to:'/insights', label:'Insights' },
-  { to:'/about',    label:'About' },
+const NAV = [
+  { to:'/compare',     label:'Compare' },
+  { to:'/history',     label:'History' },
+  { to:'/insights',    label:'Insights' },
+  { to:'/about',       label:'About' },
 ];
 
-export default function Navbar() {
+export default function Navbar({ onPaletteOpen }) {
   const { dark, toggle } = useTheme();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen]   = useState(false);
   const nav = useNavigate();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-gray-100 dark:border-gray-800 bg-white/90 dark:bg-gray-950/90 backdrop-blur-sm">
-      <div className="container flex h-16 items-center justify-between">
-        {/* Logo */}
-        <NavLink to="/" className="flex items-center gap-2 font-bold text-lg text-accent-600 dark:text-accent-400">
-          <Zap size={22} className="fill-accent-600 dark:fill-accent-400" />
+    <header className="navbar">
+      <div className="container navbar-inner">
+        <NavLink to="/" className="nav-logo">
+          <div className="nav-logo-icon">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M7 1L13 7L7 13L1 7L7 1Z" fill="white" strokeWidth="0"/>
+            </svg>
+          </div>
           RideCompare
         </NavLink>
 
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-1">
-          {LINKS.map(l => (
+        <nav className="nav-links" style={{ display:'flex' }}>
+          {NAV.map(l => (
             <NavLink key={l.to} to={l.to}
-              className={({ isActive }) =>
-                `px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isActive
-                  ? 'text-accent-600 dark:text-accent-400 bg-accent-50 dark:bg-accent-900/20'
-                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800'}`
-              }>{l.label}</NavLink>
-          ))}
-        </nav>
-
-        {/* Right actions */}
-        <div className="flex items-center gap-2">
-          <button onClick={toggle} className="btn-ghost p-2 min-w-[44px]" aria-label="Toggle theme">
-            {dark ? <Sun size={18}/> : <Moon size={18}/>}
-          </button>
-          <button onClick={() => nav('/compare')} className="btn-primary hidden md:inline-flex text-sm">
-            Start comparing
-          </button>
-          <button onClick={() => setOpen(o=>!o)} className="btn-ghost p-2 md:hidden min-w-[44px]" aria-label="Menu">
-            {open ? <X size={20}/> : <Menu size={20}/>}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile drawer */}
-      {open && (
-        <div className="md:hidden border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-950 px-4 pb-4">
-          {LINKS.map(l => (
-            <NavLink key={l.to} to={l.to} onClick={() => setOpen(false)}
-              className="block py-3 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-accent-600 dark:hover:text-accent-400">
+              className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
               {l.label}
             </NavLink>
           ))}
-          <button onClick={() => { nav('/compare'); setOpen(false); }} className="btn-primary w-full mt-2">
+        </nav>
+
+        <div className="nav-actions">
+          <button onClick={onPaletteOpen}
+            className="btn btn-ghost btn-sm"
+            style={{ gap:6, fontSize:12, color:'var(--text-tertiary)', border:'1px solid var(--border)', borderRadius:'var(--radius)', padding:'0 10px', minHeight:32 }}
+            aria-label="Open command palette">
+            <Command size={12}/>
+            <span style={{ fontSize:11 }}>⌘K</span>
+          </button>
+
+          <button onClick={toggle} className="btn btn-ghost btn-icon" aria-label="Toggle theme">
+            {dark ? <Sun size={16}/> : <Moon size={16}/>}
+          </button>
+
+          <button onClick={() => nav('/compare')} className="btn btn-primary btn-sm" style={{ minHeight:34 }}>
             Start comparing
           </button>
+
+          <button onClick={() => setOpen(o=>!o)} className="btn btn-ghost btn-icon"
+            style={{ display:'none' }} aria-label="Menu">
+            {open ? <X size={18}/> : <Menu size={18}/>}
+          </button>
         </div>
-      )}
+      </div>
     </header>
   );
 }

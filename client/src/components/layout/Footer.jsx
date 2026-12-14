@@ -1,36 +1,60 @@
 import { Link } from 'react-router-dom';
-import { Zap } from 'lucide-react';
+import { useState, useEffect } from 'react';
+
+function HealthDot() {
+  const [ok, setOk] = useState(null);
+  useEffect(() => {
+    fetch('/api/v1/health').then(r => setOk(r.ok)).catch(() => setOk(false));
+  }, []);
+  return (
+    <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:12, color:'var(--text-tertiary)' }}>
+      <span className="status-dot" style={{ background: ok===true ? 'var(--success)' : ok===false ? 'var(--danger)' : 'var(--warning)' }}/>
+      {ok===true ? 'All systems operational' : ok===false ? 'Service unavailable' : 'Checking…'}
+    </span>
+  );
+}
 
 export default function Footer() {
   return (
-    <footer className="border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-950 mt-auto">
-      <div className="container py-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <footer className="footer">
+      <div className="container">
+        <div className="footer-grid">
           <div>
-            <div className="flex items-center gap-2 font-bold text-accent-600 dark:text-accent-400 mb-3">
-              <Zap size={18}/> RideCompare
+            <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:12, fontWeight:700, fontSize:16, color:'var(--text)' }}>
+              <div style={{ width:24, height:24, background:'var(--brand)', borderRadius:6, display:'flex', alignItems:'center', justifyContent:'center' }}>
+                <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1L13 7L7 13L1 7L7 1Z" fill="white"/></svg>
+              </div>
+              RideCompare
             </div>
-            <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
-              AI-powered fare comparison for Bengaluru commuters.
+            <p style={{ fontSize:14, color:'var(--text-secondary)', lineHeight:1.6, maxWidth:260, marginBottom:16 }}>
+              AI-powered fare comparison for Bengaluru commuters. No scraping. Transparent estimates.
+            </p>
+            <p style={{ fontSize:12, color:'var(--text-tertiary)', lineHeight:1.5, padding:'10px 12px', background:'var(--warning-bg)', borderRadius:'var(--radius)', border:'1px solid var(--border)' }}>
+              Prices are estimates and may differ from the actual fare in each app.
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-3">Pages</p>
-            <div className="flex flex-col gap-2">
-              {[['/','/'],['Compare','/compare'],['History','/history'],['Insights','/insights'],['About','/about']].map(([label,to])=>(
-                <Link key={to} to={to} className="text-sm text-gray-500 dark:text-gray-400 hover:text-accent-600 dark:hover:text-accent-400 transition-colors">{label==='/'?'Home':label}</Link>
-              ))}
-            </div>
+            <p className="footer-heading">Product</p>
+            <Link className="footer-link" to="/compare">Compare</Link>
+            <Link className="footer-link" to="/history">History</Link>
+            <Link className="footer-link" to="/insights">Insights</Link>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-3">Disclaimer</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-              Prices are estimates and may differ from the actual fare in each app. Rate cards last updated: <span className="font-medium">Dec 2024</span>. RideCompare is not affiliated with Ola, Uber, or Namma Yatri.
-            </p>
+            <p className="footer-heading">Company</p>
+            <Link className="footer-link" to="/about">About</Link>
+            <Link className="footer-link" to="/methodology">Methodology</Link>
+          </div>
+          <div>
+            <p className="footer-heading">Legal</p>
+            <Link className="footer-link" to="/terms">Terms</Link>
+            <Link className="footer-link" to="/privacy">Privacy</Link>
+            <Link className="footer-link" to="/disclaimer">Disclaimer</Link>
           </div>
         </div>
-        <div className="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800 text-center text-xs text-gray-400">
-          © {new Date().getFullYear()} RideCompare. For informational purposes only.
+        <div className="footer-bottom">
+          <HealthDot/>
+          <span>Rate cards: Dec 2024 · v2.0.0</span>
+          <span>© {new Date().getFullYear()} RideCompare — for informational purposes only</span>
         </div>
       </div>
     </footer>

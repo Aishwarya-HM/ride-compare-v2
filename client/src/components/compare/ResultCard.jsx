@@ -1,77 +1,114 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, Zap, ExternalLink } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronDown, ChevronUp, Zap, ExternalLink, Info } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-const BADGE_CLS = { Cheapest:'badge-cheapest', Fastest:'badge-fastest', 'Best Value':'badge-bestvalue' };
-const SERVICE_COLORS = { ola:'🟡', uber:'⚫', nammaYatri:'🟢' };
+const BADGE = { Cheapest:'badge-green', Fastest:'badge-blue', 'Best Value':'badge-amber' };
+const RIDE  = { auto:'Auto', cabMini:'Cab Mini', cabSedan:'Cab Sedan', bike:'Bike' };
 
-export default function ResultCard({ result, onBook }) {
-  const [expanded, setExpanded] = useState(false);
-  const { displayName, service, available, fare, fareMin, fareMax, eta, surgeFactor, badges, breakdown } = result;
+export default function ResultCard({ result, rideType, onBook, globalMin=0, globalMax=1, index=0 }) {
+  const [open, setOpen] = useState(false);
+  const { displayName, available, fare, fareMin, fareMax, eta, surgeFactor, badges=[], breakdown } = result;
+  const isFeatured = badges.length > 0;
+  const barLeft  = globalMax > globalMin ? ((fareMin - globalMin) / (globalMax - globalMin)) * 100 : 0;
+  const barWidth = globalMax > globalMin ? ((fareMax - fareMin) / (globalMax - globalMin)) * 100 : 40;
 
   return (
-    <div className={`card p-5 transition-all ${badges?.length ? 'ring-2 ring-accent-500/30' : ''}`}>
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2">
-          <span className="text-lg">{SERVICE_COLORS[service]||'🚗'}</span>
-          <h3 className="font-semibold text-gray-900 dark:text-white">{displayName}</h3>
+    <motion.div layout
+      initial={{ opacity:0, y:10 }}
+      animate={{ opacity:1, y:0 }}
+      transition={{ duration:0.25, delay:index*0.05, ease:[0.16,1,0.3,1] }}
+      className={`result-card${isFeatured ? ' featured' : ''}`}>
+
+      <div className="result-card-header">
+        <div>
+          <div className="service-name">{displayName}</div>
+          <div style={{ fontSize:12, color:'var(--text-tertiary)', marginTop:2 }}>{RIDE[rideType]||rideType}</div>
         </div>
-        <div className="flex gap-1.5 flex-wrap justify-end">
-          {badges?.map(b => <span key={b} className={`badge ${BADGE_CLS[b]||''}`}>{b}</span>)}
+        <div style={{ display:'flex', flexWrap:'wrap', gap:4, justifyContent:'flex-end' }}>
+          {badges.map(b => (
+            <motion.span key={b} className={`badge ${BADGE[b]||'badge-gray'}`}
+              initial={{ scale:0.8, opacity:0 }} animate={{ scale:1, opacity:1 }} transition={{ duration:0.15 }}>
+              {b}
+            </motion.span>
+          ))}
         </div>
       </div>
 
-      {!available ? (
-        <p className="text-sm text-gray-400 italic py-2">Not available for this ride type</p>
-      ) : (
-        <>
-          {surgeFactor > 1.0 && (
-            <div className="flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400 mb-3">
-              <Zap size={12}/> {surgeFactor}× surge active
-            </div>
-          )}
-
-          <div className="flex items-end justify-between gap-4 mb-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-1">
-                <span className="badge badge-estimated">Estimated</span>
-              </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">₹{fareMin} – ₹{fareMax}</p>
-            </div>
-            <div className="text-right">
-              <p className="text-xs text-gray-400 uppercase tracking-wider">ETA</p>
-              <p className="text-xl font-semibold text-gray-700 dark:text-gray-300">{eta} min</p>
-            </div>
-          </div>
-
-          {/* Fare breakdown */}
-          <button onClick={() => setExpanded(e=>!e)}
-            className="flex items-center gap-1 text-xs text-accent-600 dark:text-accent-400 font-medium mb-3 hover:underline focus-visible:ring-2 focus-visible:ring-accent-500 rounded">
-            {expanded ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}
-            How this fare was calculated
-          </button>
-
-          {expanded && breakdown && (
-            <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 text-xs space-y-1 mb-3">
-              <div className="flex justify-between"><span className="text-gray-500">Base fare</span><span>₹{breakdown.baseFare}</span></div>
-              <div className="flex justify-between"><span className="text-gray-500">Distance ({breakdown.distanceKm?.toFixed(1)} km)</span><span>₹{breakdown.distanceCharge}</span></div>
-              <div className="flex justify-between"><span className="text-gray-500">Time (~{Math.ceil(breakdown.durationMinutes)} min)</span><span>₹{breakdown.timeCharge}</span></div>
-              <div className="flex justify-between font-medium border-t border-gray-200 dark:border-gray-700 pt-1 mt-1">
-                <span>× Surge</span><span>{breakdown.surgeFactor}×</span>
+      <div className="result-card-body">
+        {!available ? (
+          <div style={{ padding:'10px 0', fontSize:14, color:'var(--text-tertiary)', fontStyle:'italic' }}>Not available for this ride type</div>
+        ) : (
+          <>
+            {surgeFactor > 1.0 && (
+              <div style={{ display:'inline-flex', alignItems:'center', gap:4, fontSize:12, fontWeight:500, color:'var(--warning)', background:'var(--warning-bg)', padding:'3px 8px', borderRadius:999, marginBottom:10 }}>
+                <Zap size={11}/> {surgeFactor}× surge
               </div>
-              <div className="flex justify-between font-semibold">
-                <span>Estimated total</span><span>₹{fare}</span>
-              </div>
-              <p className="text-gray-400 pt-1">Range shown is ±10% of estimated total.</p>
-            </div>
-          )}
+            )}
 
-          <button onClick={() => onBook(result)} className="btn-primary w-full flex items-center justify-center gap-2">
-            <ExternalLink size={15}/> Book with {displayName}
-          </button>
-          <p className="text-xs text-center text-gray-400 mt-2">Prices are estimates and may differ from the actual fare in each app.</p>
-        </>
-      )}
-    </div>
+            {/* Fare + ETA row */}
+            <div style={{ display:'flex', alignItems:'flex-end', justifyContent:'space-between', gap:12 }}>
+              <div>
+                <div className="fare-label">Estimated</div>
+                <div className="fare-main">₹{fareMin} – ₹{fareMax}</div>
+              </div>
+              <div style={{ textAlign:'right' }}>
+                <div style={{ fontSize:11, color:'var(--text-tertiary)', textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:2 }}>ETA</div>
+                <div className="eta-value">{eta} min</div>
+              </div>
+            </div>
+
+            {/* Price bar */}
+            <div className="price-bar">
+              <div className="price-bar-fill" style={{ marginLeft:`${barLeft}%`, width:`${Math.max(barWidth,6)}%` }}/>
+            </div>
+            <div style={{ display:'flex', justifyContent:'space-between', fontSize:11, color:'var(--text-tertiary)', marginBottom:12 }}>
+              <span className="mono">₹{globalMin}</span>
+              <span style={{ display:'flex', alignItems:'center', gap:3 }}>
+                <Info size={10}/> Range across services
+              </span>
+              <span className="mono">₹{globalMax}</span>
+            </div>
+
+            {/* Breakdown toggle */}
+            <button onClick={() => setOpen(o=>!o)} style={{ display:'flex', alignItems:'center', gap:4, fontSize:13, color:'var(--brand)', background:'none', border:'none', cursor:'pointer', padding:'4px 0', marginBottom:open?12:16, fontWeight:500 }}>
+              {open ? <ChevronUp size={13}/> : <ChevronDown size={13}/>}
+              How this was calculated
+            </button>
+
+            <AnimatePresence>
+              {open && breakdown && (
+                <motion.div initial={{ height:0, opacity:0 }} animate={{ height:'auto', opacity:1 }} exit={{ height:0, opacity:0 }} transition={{ duration:0.2 }} style={{ overflow:'hidden' }}>
+                  <div style={{ background:'var(--bg-secondary)', border:'1px solid var(--border)', borderRadius:'var(--radius)', padding:'12px 14px', marginBottom:12, fontSize:13 }}>
+                    {[
+                      ['Base fare',                                       `₹${breakdown.baseFare}`],
+                      [`Distance (${breakdown.distanceKm?.toFixed(1)} km)`, `₹${breakdown.distanceCharge}`],
+                      [`Time (~${Math.ceil(breakdown.durationMinutes)} min)`,`₹${breakdown.timeCharge}`],
+                      ['Surge multiplier',                                 `${breakdown.surgeFactor}×`],
+                    ].map(([k,v]) => (
+                      <div key={k} className="breakdown-row">
+                        <span style={{ color:'var(--text-secondary)' }}>{k}</span>
+                        <span className="mono" style={{ color:'var(--text)', fontVariantNumeric:'tabular-nums', fontWeight:500 }}>{v}</span>
+                      </div>
+                    ))}
+                    <div className="breakdown-row" style={{ fontWeight:600, marginTop:4 }}>
+                      <span style={{ color:'var(--text)' }}>Total estimate</span>
+                      <span className="mono" style={{ color:'var(--text)', fontVariantNumeric:'tabular-nums' }}>₹{fare}</span>
+                    </div>
+                    <div style={{ fontSize:12, color:'var(--text-tertiary)', marginTop:8 }}>
+                      ±10% range shown. <Link to="/methodology" style={{ color:'var(--brand)' }}>Methodology →</Link>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <button onClick={() => onBook(result)} className="btn btn-primary" style={{ width:'100%', fontWeight:600, gap:6 }}>
+              <ExternalLink size={14}/> Book with {displayName}
+            </button>
+          </>
+        )}
+      </div>
+    </motion.div>
   );
 }
